@@ -22,6 +22,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -59,6 +60,15 @@ select,input[type=date],input[type=text]{width:100%;min-height:56px;font-size:19
   <h1>Relatório de Obra</h1>
   <p>Escolha o título, a data e as fotos. O PDF sai pronto em uma folha.</p>
 </header>
+<style>
+.inst{background:var(--ink);color:var(--bg);padding:14px max(5vw,16px);display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.inst p{margin:0;font-size:17px;font-weight:600;flex:1 1 220px}
+.inst .btn{background:var(--acc);color:var(--accInk);border-color:var(--acc);min-width:150px}
+</style>
+<div class="inst" id="inst" hidden>
+  <p id="instTxt">Instale o app no celular para abrir com um toque.</p>
+  <button class="btn" id="instBtn" type="button">Instalar</button>
+</div>
 <main>
 <section>
   <div class="step">
@@ -367,6 +377,27 @@ async function carregarCompartilhadas(){
 
 const ehSite = location.hostname.endsWith('github.io') || location.hostname === 'localhost';
 if(ehSite && 'serviceWorker' in navigator){ navigator.serviceWorker.register('./sw.js').catch(() => {}); }
+
+/* ---------- Botão "Instalar" ---------- */
+// Android/Chrome: o navegador avisa que dá para instalar (beforeinstallprompt) e o botão abre a confirmação.
+// iPhone: não existe esse aviso, então mostramos o caminho pelo botão Compartilhar do Safari.
+const instalado = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+let pedidoInstalar = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); pedidoInstalar = e;
+  if(ehSite && !instalado){ $('instTxt').textContent = 'Instale o app no celular para abrir com um toque.'; $('instBtn').hidden = false; $('inst').hidden = false; }
+});
+window.addEventListener('appinstalled', () => { $('inst').hidden = true; pedidoInstalar = null; });
+$('instBtn').onclick = async () => {
+  if(!pedidoInstalar) return;
+  pedidoInstalar.prompt();
+  try{ const r = await pedidoInstalar.userChoice; if(r && r.outcome === 'accepted') $('inst').hidden = true; }catch(e){}
+  pedidoInstalar = null;
+};
+if(ehSite && !instalado && /iPhone|iPad|iPod/i.test(navigator.userAgent)){
+  $('instTxt').textContent = 'Para instalar no iPhone: toque em Compartilhar (quadrado com seta) e depois em "Adicionar à Tela de Início".';
+  $('instBtn').hidden = true; $('inst').hidden = false;
+}
 
 renderTitulos(); atualizarDia(); renderFotos(); desenhar();
 carregarCompartilhadas();

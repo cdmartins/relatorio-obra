@@ -1,7 +1,7 @@
 // Service worker do Relatório de Obra.
 // 1) Guarda os arquivos do app para abrir mesmo com internet fraca.
 // 2) Recebe as fotos enviadas pelo botão "Compartilhar" do celular.
-const VERSAO = 'relatorio-v1';
+const VERSAO = 'relatorio-v2';
 const ARQUIVOS = ['./', './index.html', './manifest.webmanifest', './jspdf.umd.min.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 const CAIXA_FOTOS = 'fotos-compartilhadas';
